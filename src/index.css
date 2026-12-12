@@ -1,0 +1,902 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter Variable", "Inter", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+
+  /* Surfaces & Canvas */
+  --color-app-bg: #F7F6F1;
+  --color-desktop-canvas: #F1F1EF;
+  --color-peach-glow: #FDE7D6;
+
+  /* Text & Controls (WCAG AA >= 4.5:1 on #F7F6F1) */
+  --color-ink-primary: #1C2333;
+  --color-ink-secondary: #4A4F5C;
+  --color-ink-muted: #666A73;
+  --color-btn-primary: #0A0A0A;
+
+  /* Lines & Borders */
+  --color-border-soft: #E7E5DE;
+  --color-path-dash: #D2D0C9;
+  --color-segment-empty: #DAD9D4;
+
+  /* Lime Accents */
+  --color-lime-accent: #B7F06A;
+  --color-lime-soft: #D4F6A8;
+  --color-lime-ink: #1F3A12;
+
+  /* Semantic Feedback */
+  --color-correct-bg: #E3F6E9;
+  --color-correct-border: #8EDBA8;
+  --color-correct-icon: #34C26B;
+
+  --color-wrong-bg: #FDE9E7;
+  --color-wrong-border: #F2A59D;
+  --color-wrong-icon: #E5584B;
+
+  /* Camera & AI */
+  --color-skeleton-neon: #4DE3A0;
+  --color-frame-corner: #8FF0BC;
+  --color-status-dot: #2FD28A;
+}
+
+:root {
+  --bg-app: #F7F6F1;
+  --bg-desktop: #F1F1EF;
+  --glow-peach: #FDE7D6;
+
+  --text-primary: #1C2333;
+  --text-secondary: #4A4F5C;
+  --muted: #666A73;
+  --text-muted: #666A73;
+  --btn-primary: #0A0A0A;
+
+  --border-soft: #E7E5DE;
+  --path-dash: #D2D0C9;
+  --segment-empty: #DAD9D4;
+
+  --mascot-orange-1: #FF6F61;
+  --mascot-orange-2: #FF9A4D;
+  --mascot-orange-3: #FFC46B;
+
+  --mascot-green-1: #22C97A;
+  --mascot-green-2: #8BE05A;
+  --mascot-green-3: #E3E85A;
+
+  --mascot-pink-1: #FF5CC8;
+  --mascot-pink-2: #FF9AD8;
+
+  --mascot-blue-1: #2F9BFF;
+  --mascot-blue-2: #7DD3FF;
+
+  --mascot-bunny-1: #2D7BFF;
+  --mascot-bunny-2: #4FB3FF;
+
+  --mascot-locked-1: #E3E2DD;
+  --mascot-locked-2: #CFCFCB;
+  --lock-icon: #666A73;
+
+  --lime-accent: #B7F06A;
+  --lime-soft: #D4F6A8;
+  --lime-ink: #1F3A12;
+
+  --correct-bg: #E3F6E9;
+  --correct-border: #8EDBA8;
+  --correct-icon: #34C26B;
+
+  --wrong-bg: #FDE9E7;
+  --wrong-border: #F2A59D;
+  --wrong-icon: #E5584B;
+
+  --camera-skeleton: #4DE3A0;
+  --camera-corner: #8FF0BC;
+  --camera-dot: #2FD28A;
+
+  --deco-yellow: #FFC83D;
+  --deco-orange: #FF9B54;
+  --deco-flame: #FF7A2F;
+  --deco-lavender: #B79CF7;
+  --deco-pink: #FF8AD3;
+  --deco-mint: #5FD6A5;
+}
+
+:root {
+  color-scheme: light;
+}
+
+html,
+body,
+#root {
+  font-family: var(--font-sans);
+  background-color: #F7F6F1;
+  color: var(--text-primary);
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  overflow-x: hidden;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+@media (min-width: 768px) {
+  html,
+  body {
+    background-color: var(--bg-desktop);
+  }
+}
+
+/* Pause all decorative & mascot CSS animations when tab is hidden or element is offscreen */
+body.animations-paused *,
+body.animations-paused *::before,
+body.animations-paused *::after,
+.offscreen-paused,
+.offscreen-paused * {
+  animation-play-state: paused !important;
+}
+
+/* Mobile 60fps virtualized painting for offscreen learning units (Units 2-5) */
+.unit-section-virtual {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 1360px;
+  contain: layout style;
+}
+
+/* Paint & layout isolation for SVG hero artworks */
+.gpu-art-layer {
+  contain: layout style;
+  transform: translateZ(0);
+}
+
+/* =========================================================
+   COMPOSITOR-ONLY MASCOT V2 & AMBIENT ANIMATIONS
+   (strictly transform & opacity — never blur/box-shadow/radius)
+   ========================================================= */
+
+@keyframes mascot-breathe-v2 {
+  0%, 100% {
+    transform: scale(1, 1);
+  }
+  50% {
+    transform: scale(var(--breathe-sx, 1.032), var(--breathe-sy, 0.968));
+  }
+}
+
+@keyframes mascot-float-v2 {
+  0%, 100% {
+    transform: translateY(0px) rotate(calc(var(--sway, 1.6deg) * -1));
+  }
+  50% {
+    transform: translateY(calc(var(--amp, 6px) * -1)) rotate(var(--sway, 1.6deg));
+  }
+}
+
+@keyframes mascot-shy-sway {
+  0%, 100% {
+    transform: translateY(0px) rotate(-3.2deg);
+  }
+  35% {
+    transform: translateY(-3px) rotate(3deg);
+  }
+  70% {
+    transform: translateY(3px) rotate(-1.5deg) scale(1.01, 0.985);
+  }
+}
+
+@keyframes mascot-float-hanging {
+  0%, 100% {
+    transform: translateY(0px) scale(1, 1);
+  }
+  50% {
+    transform: translateY(4px) scale(0.988, 1.022);
+  }
+}
+
+@keyframes mascot-gloss-drift {
+  0%, 100% {
+    transform: translate(0px, 0px) scale(1);
+    opacity: 0.72;
+  }
+  50% {
+    transform: translate(2.5px, -2px) scale(1.05);
+    opacity: 0.9;
+  }
+}
+
+@keyframes mascot-glow-opacity {
+  0%, 100% {
+    opacity: 0.5;
+  }
+  50% {
+    opacity: 0.78;
+  }
+}
+
+@keyframes mascot-locked-wiggle {
+  0%, 100% {
+    transform: translateX(0) rotate(0deg);
+  }
+  18% {
+    transform: translateX(-6px) rotate(-4deg);
+  }
+  38% {
+    transform: translateX(6px) rotate(4deg);
+  }
+  58% {
+    transform: translateX(-4px) rotate(-2.5deg);
+  }
+  78% {
+    transform: translateX(3px) rotate(2deg);
+  }
+}
+
+@keyframes sleep-z-float {
+  0% {
+    transform: translate(0px, 4px) scale(0.7);
+    opacity: 0;
+  }
+  25% {
+    opacity: 0.85;
+  }
+  75% {
+    opacity: 0.7;
+  }
+  100% {
+    transform: translate(8px, -16px) scale(1.1);
+    opacity: 0;
+  }
+}
+
+@keyframes bunny-wave-4s {
+  0%, 58%, 100% {
+    transform: rotate(-6deg);
+  }
+  65% {
+    transform: rotate(22deg);
+  }
+  72% {
+    transform: rotate(-10deg);
+  }
+  79% {
+    transform: rotate(20deg);
+  }
+  86% {
+    transform: rotate(-6deg);
+  }
+}
+
+@keyframes bunny-ear-sway {
+  0%, 100% {
+    transform: rotate(0deg);
+  }
+  38% {
+    transform: rotate(-6.5deg);
+  }
+  74% {
+    transform: rotate(4.5deg);
+  }
+}
+
+@keyframes bunny-laugh-idle {
+  0%, 100% {
+    transform: scale(1, 1) translateY(0px);
+  }
+  45% {
+    transform: scale(1.04, 1.09) translateY(-0.5px);
+  }
+  58% {
+    transform: scale(0.98, 0.94) translateY(0.4px);
+  }
+  72% {
+    transform: scale(1.03, 1.06) translateY(-0.3px);
+  }
+}
+
+@keyframes bunny-laugh-burst {
+  0%, 100% {
+    transform: scale(1, 1);
+  }
+  25% {
+    transform: scale(1.12, 1.24);
+  }
+  50% {
+    transform: scale(0.96, 0.9);
+  }
+  75% {
+    transform: scale(1.1, 1.2);
+  }
+}
+
+@keyframes sparkle-twinkle {
+  0%, 100% {
+    transform: scale(0.86) rotate(0deg);
+    opacity: 0.62;
+  }
+  50% {
+    transform: scale(1.15) rotate(12deg);
+    opacity: 1;
+  }
+}
+
+@keyframes confetti-drift {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-7px) rotate(10deg);
+  }
+}
+
+@keyframes confetti-burst-fall {
+  0% {
+    transform: translate(0, 0) rotate(0deg) scale(0.4);
+    opacity: 1;
+  }
+  65% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--tx, 20px), var(--ty, -60px)) rotate(var(--rot, 180deg)) scale(1);
+    opacity: 0;
+  }
+}
+
+@keyframes slow-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes pearl-breathe {
+  0%, 100% {
+    transform: scale(1) rotate(0deg);
+    opacity: 0.95;
+  }
+  50% {
+    transform: scale(1.035) rotate(6deg);
+    opacity: 1;
+  }
+}
+
+@keyframes bubble-breathe {
+  0%, 100% {
+    transform: translateY(0px) scale(1);
+  }
+  50% {
+    transform: translateY(-2.5px) scale(1.03);
+  }
+}
+
+@keyframes streak-pulse {
+  0%, 100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.12);
+  }
+}
+
+@keyframes sheen-sweep {
+  0% {
+    transform: translateX(-140%) skewX(-22deg);
+    opacity: 0;
+  }
+  30% {
+    opacity: 0.42;
+  }
+  100% {
+    transform: translateX(220%) skewX(-22deg);
+    opacity: 0;
+  }
+}
+
+@keyframes unlock-pop {
+  0% {
+    transform: scale(0.75);
+    opacity: 0.4;
+  }
+  55% {
+    transform: scale(1.1);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+/* Utility animation classes */
+.anim-breathe-v2 {
+  transform-origin: 50% 88%;
+  animation: mascot-breathe-v2 var(--dur, 4.4s) ease-in-out var(--delay, 0s) infinite;
+}
+
+.anim-float-v2 {
+  animation: mascot-float-v2 var(--float-dur, 4.6s) ease-in-out var(--phase, 0s) infinite;
+}
+
+.anim-shy-sway {
+  animation: mascot-shy-sway var(--float-dur, 5.2s) ease-in-out var(--phase, 0s) infinite;
+}
+
+.anim-float-hanging {
+  transform-origin: 50% 0%;
+  animation: mascot-float-hanging 4.8s ease-in-out infinite;
+}
+
+.anim-gloss {
+  animation: mascot-gloss-drift 5.2s ease-in-out infinite;
+}
+
+.anim-glow-opacity {
+  animation: mascot-glow-opacity 3.6s ease-in-out infinite;
+}
+
+.anim-wiggle {
+  animation: mascot-locked-wiggle 480ms ease-in-out;
+}
+
+.anim-sleep-z {
+  animation: sleep-z-float 3.2s ease-out infinite;
+}
+
+.anim-bunny-wave {
+  transform-origin: 73px 57px;
+  animation: bunny-wave-4s 4s ease-in-out infinite;
+}
+
+.anim-bunny-ear-back {
+  transform-origin: 41px 42px;
+  animation: bunny-ear-sway 3.4s ease-in-out 0s infinite;
+}
+
+.anim-bunny-ear-front {
+  transform-origin: 49px 39px;
+  animation: bunny-ear-sway 3.4s ease-in-out -0.65s infinite;
+}
+
+.anim-bunny-laugh {
+  transform-origin: 55.5px 57px;
+  animation: bunny-laugh-idle 2.8s ease-in-out infinite;
+}
+
+.anim-bunny-laugh-burst {
+  transform-origin: 55.5px 57px;
+  animation: bunny-laugh-burst 0.56s ease-in-out infinite;
+}
+
+.anim-twinkle {
+  animation: sparkle-twinkle var(--twinkle-dur, 2.8s) ease-in-out var(--anim-delay, 0s) infinite;
+}
+
+.anim-drift {
+  animation: confetti-drift var(--drift-dur, 3.8s) ease-in-out var(--anim-delay, 0s) infinite;
+}
+
+.anim-slow-spin {
+  animation: slow-spin 18s linear infinite;
+}
+
+.anim-pearl {
+  animation: pearl-breathe 5.8s ease-in-out infinite;
+}
+
+.anim-bubble-breathe {
+  animation: bubble-breathe 3.2s ease-in-out infinite;
+}
+
+.anim-streak-pulse {
+  transform-origin: 50% 70%;
+  animation: streak-pulse 2.6s ease-in-out infinite;
+}
+
+.anim-sheen-sweep {
+  animation: sheen-sweep 480ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.anim-unlock-pop {
+  animation: unlock-pop 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* =========================================================
+   GESTUS AIRBRUSH ARTWORK ORGANIC MOTION (transform/opacity only)
+   ========================================================= */
+@keyframes art-float-soft {
+  0%, 100% {
+    transform: translateY(-3.5px);
+  }
+  50% {
+    transform: translateY(3.5px);
+  }
+}
+
+@keyframes art-float-hero-gentle {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(3.5px);
+  }
+}
+
+@keyframes art-blink-cycle {
+  0%, 91%, 100% {
+    transform: scaleY(1);
+  }
+  95.5% {
+    transform: scaleY(0.1);
+  }
+}
+
+.art-float-hero {
+  animation: art-float-hero-gentle 5.2s ease-in-out infinite;
+}
+
+.art-float-pink {
+  animation: art-float-soft 4.4s ease-in-out -0.8s infinite;
+}
+
+.art-float-green {
+  animation: art-float-soft 3.9s ease-in-out -1.6s infinite;
+}
+
+.art-float-blue {
+  animation: art-float-soft 4.7s ease-in-out -2.3s infinite;
+}
+
+.art-float-orange-c {
+  animation: art-float-soft 5.0s ease-in-out -0.4s infinite;
+}
+
+.art-float-bunny {
+  animation: art-float-soft 3.8s ease-in-out -1.1s infinite;
+}
+
+.art-float-ribbon-a {
+  animation: art-float-soft 4.6s ease-in-out -0.5s infinite;
+}
+
+.art-float-ribbon-b {
+  animation: art-float-soft 5.1s ease-in-out -1.8s infinite;
+}
+
+.art-blink-slow {
+  animation: art-blink-cycle 5.8s ease-in-out -0.5s infinite;
+}
+
+.art-blink-pink {
+  animation: art-blink-cycle 4.8s ease-in-out -1.2s infinite;
+}
+
+.art-blink-green {
+  animation: art-blink-cycle 4.5s ease-in-out -2.7s infinite;
+}
+
+.art-blink-blue {
+  animation: art-blink-cycle 5.3s ease-in-out -0.6s infinite;
+}
+
+.art-blink-orange-c {
+  animation: art-blink-cycle 5.6s ease-in-out -3.1s infinite;
+}
+
+.art-twinkle-a {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: sparkle-twinkle 3.0s ease-in-out -0.3s infinite;
+}
+
+.art-twinkle-b {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: sparkle-twinkle 3.6s ease-in-out -1.4s infinite;
+}
+
+/* =========================================================
+   WAVING GESTA MASCOT (Lottie-grade GPU SVG Rig)
+   ========================================================= */
+@keyframes gesta-halo-breathe {
+  0%, 100% {
+    transform: scale(0.96);
+    opacity: 0.55;
+  }
+  50% {
+    transform: scale(1.06);
+    opacity: 0.85;
+  }
+}
+
+@keyframes gesta-body-float {
+  0%, 100% {
+    transform: translateY(0px) scaleX(1.012) scaleY(0.99);
+  }
+  50% {
+    transform: translateY(-5px) scaleX(0.985) scaleY(1.018);
+  }
+}
+
+@keyframes gesta-left-arm-wave {
+  0%, 100% {
+    transform: rotate(-7deg);
+  }
+  50% {
+    transform: rotate(9deg);
+  }
+}
+
+@keyframes gesta-right-arm-sway {
+  0%, 100% {
+    transform: rotate(-2deg);
+  }
+  50% {
+    transform: rotate(3deg);
+  }
+}
+
+@keyframes gesta-eye-blink {
+  0%, 91%, 100% {
+    transform: scaleY(1);
+  }
+  95.5% {
+    transform: scaleY(0.08);
+  }
+}
+
+.gesta-halo-breathe {
+  transform-origin: center;
+  will-change: transform, opacity;
+  animation: gesta-halo-breathe 4s ease-in-out infinite;
+}
+
+.gesta-body-float {
+  transform-origin: 110px 132px;
+  will-change: transform;
+  animation: gesta-body-float 3.8s ease-in-out infinite;
+}
+
+.gesta-left-arm-wave {
+  transform-origin: 67px 104px;
+  will-change: transform;
+  animation: gesta-left-arm-wave 2.8s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+}
+
+.gesta-right-arm-sway {
+  transform-origin: 147px 112px;
+  will-change: transform;
+  animation: gesta-right-arm-sway 3.8s ease-in-out infinite;
+}
+
+.gesta-eye-blink {
+  transform-box: fill-box;
+  transform-origin: center;
+  will-change: transform;
+  animation: gesta-eye-blink 4.6s ease-in-out infinite;
+}
+
+/* Reduced motion: both OS preference & in-app Profile toggle */
+@media (prefers-reduced-motion: reduce) {
+  .anim-float-v2,
+  .anim-shy-sway,
+  .anim-float-hanging,
+  .anim-drift,
+  .anim-slow-spin,
+  .anim-twinkle,
+  .anim-pearl,
+  .anim-bunny-wave,
+  .anim-bunny-ear-back,
+  .anim-bunny-ear-front,
+  .anim-bunny-laugh,
+  .anim-bunny-laugh-burst,
+  .anim-wiggle,
+  .anim-bubble-breathe,
+  .anim-streak-pulse,
+  .anim-sheen-sweep,
+  .art-float-hero,
+  .art-float-pink,
+  .art-float-green,
+  .art-float-blue,
+  .art-float-orange-c,
+  .art-float-bunny,
+  .art-float-ribbon-a,
+  .art-float-ribbon-b,
+  .art-blink-slow,
+  .art-blink-pink,
+  .art-blink-green,
+  .art-blink-blue,
+  .art-blink-orange-c,
+  .art-twinkle-a,
+  .art-twinkle-b,
+  .gesta-halo-breathe,
+  .gesta-body-float,
+  .gesta-left-arm-wave,
+  .gesta-right-arm-sway,
+  .gesta-eye-blink {
+    animation: none !important;
+  }
+
+  .anim-breathe-v2 {
+    animation-duration: 7.2s !important;
+  }
+}
+
+body.reduced-motion .anim-float-v2,
+body.reduced-motion .anim-shy-sway,
+body.reduced-motion .anim-float-hanging,
+body.reduced-motion .anim-drift,
+body.reduced-motion .anim-slow-spin,
+body.reduced-motion .anim-twinkle,
+body.reduced-motion .anim-pearl,
+body.reduced-motion .anim-bunny-wave,
+body.reduced-motion .anim-bunny-ear-back,
+body.reduced-motion .anim-bunny-ear-front,
+body.reduced-motion .anim-bunny-laugh,
+body.reduced-motion .anim-bunny-laugh-burst,
+body.reduced-motion .anim-wiggle,
+body.reduced-motion .anim-bubble-breathe,
+body.reduced-motion .anim-streak-pulse,
+body.reduced-motion .anim-sheen-sweep,
+body.reduced-motion .art-float-hero,
+body.reduced-motion .art-float-pink,
+body.reduced-motion .art-float-green,
+body.reduced-motion .art-float-blue,
+body.reduced-motion .art-float-orange-c,
+body.reduced-motion .art-float-bunny,
+body.reduced-motion .art-float-ribbon-a,
+body.reduced-motion .art-float-ribbon-b,
+body.reduced-motion .art-blink-slow,
+body.reduced-motion .art-blink-pink,
+body.reduced-motion .art-blink-green,
+body.reduced-motion .art-blink-blue,
+body.reduced-motion .art-blink-orange-c,
+body.reduced-motion .art-twinkle-a,
+body.reduced-motion .art-twinkle-b,
+body.reduced-motion .gesta-halo-breathe,
+body.reduced-motion .gesta-body-float,
+body.reduced-motion .gesta-left-arm-wave,
+body.reduced-motion .gesta-right-arm-sway,
+body.reduced-motion .gesta-eye-blink {
+  animation: none !important;
+}
+
+body.reduced-motion .anim-breathe-v2 {
+  animation-duration: 7.2s !important;
+}
+
+/* Subtle scrollbar hiding inside mobile viewport */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* =========================================================
+   COMPACT HEIGHT ADAPTATION (640px, 760px, 844px, 915px viewports)
+   ========================================================= */
+.compact-hero-art {
+  max-height: clamp(336px, 58dvh, 520px);
+}
+
+.compact-cluster-art {
+  max-width: 356px;
+}
+
+.compact-hang-wrap {
+  height: clamp(174px, 31dvh, 268px);
+}
+
+.compact-orb-stage {
+  transform: scale(1);
+  transform-origin: center center;
+}
+
+.compact-collage-stage {
+  transform: scale(1);
+  transform-origin: center top;
+}
+
+.compact-pearl-stage {
+  width: clamp(124px, 21dvh, 188px);
+  height: clamp(124px, 21dvh, 188px);
+}
+
+.compact-camera-box {
+  width: 100%;
+  max-width: 100%;
+}
+
+/* SelectSystemScreen < 700px height: tighten spacing between cards ONLY, never shrink text */
+.select-system-cards {
+  gap: 14px;
+}
+.select-system-heading {
+  margin-bottom: 16px;
+}
+.select-system-card-inner {
+  padding: 18px;
+}
+
+@media (max-height: 699px) {
+  .select-system-cards {
+    gap: 8px;
+  }
+  .select-system-heading {
+    margin-bottom: 10px;
+  }
+  .select-system-card-inner {
+    padding: 14px 16px;
+  }
+}
+
+@media (max-height: 760px) {
+  .compact-hero-art {
+    max-height: clamp(304px, 53dvh, 412px);
+  }
+
+  .compact-cluster-art {
+    max-width: 312px;
+  }
+
+  .compact-orb-stage {
+    transform: scale(0.84);
+    margin-top: -12px;
+    margin-bottom: -12px;
+  }
+
+  .compact-collage-stage {
+    transform: scale(0.82);
+    margin-bottom: -36px;
+  }
+
+  .compact-pearl-stage {
+    width: clamp(114px, 19dvh, 152px);
+    height: clamp(114px, 19dvh, 152px);
+  }
+
+  .compact-camera-box {
+    max-width: min(100%, 38dvh);
+  }
+}
+
+@media (max-height: 660px) {
+  .compact-hero-art {
+    max-height: clamp(288px, 50dvh, 332px);
+  }
+
+  .compact-cluster-art {
+    max-width: 266px;
+  }
+
+  .compact-hang-wrap {
+    height: clamp(156px, 26dvh, 180px);
+  }
+
+  .compact-orb-stage {
+    transform: scale(0.74);
+    margin-top: -22px;
+    margin-bottom: -22px;
+  }
+
+  .compact-collage-stage {
+    transform: scale(0.72);
+    margin-bottom: -58px;
+  }
+
+  .compact-pearl-stage {
+    width: clamp(92px, 15.5dvh, 114px);
+    height: clamp(92px, 15.5dvh, 114px);
+  }
+
+  .compact-camera-box {
+    max-width: min(100%, 34dvh);
+  }
+}

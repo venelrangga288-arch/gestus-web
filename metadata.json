@@ -1,0 +1,6 @@
+{
+  "name": "Gestus",
+  "description": "Belajar BISINDO seru & interaktif lewat jalur belajar bertingkat, kuis video, dan Praktik AI hand tracking.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": []
+}
