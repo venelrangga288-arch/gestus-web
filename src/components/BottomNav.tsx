@@ -1,7 +1,7 @@
 import React from 'react';
 import { motion } from 'motion/react';
 import { COPY } from '../data/copy';
-import { BUTTON_SPRING, triggerHaptic } from '../utils/motionTokens';
+import { BUTTON_SPRING, isReducedMotionPreferred, triggerHaptic } from '../utils/motionTokens';
 
 export type NavTab = 'belajar' | 'latihan' | 'profil';
 
@@ -115,7 +115,52 @@ const BottomNavBase: React.FC<BottomNavProps> = ({ activeTab, onChange }) => {
         data-testid="floating-bottom-nav"
         className="absolute bottom-[calc(16px+env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 w-[calc(100%-32px)] max-w-[390px] z-50 transform-gpu"
       >
-        <div className="h-[64px] rounded-full bg-[#FAF9F6]/88 backdrop-blur-xl border border-black/[0.06] shadow-[0_12px_32px_rgba(23,23,26,0.08)] p-1.5 grid grid-cols-3 gap-1 items-center transform-gpu">
+        {/* Tumpukan salju musim dingin yang menumpuk perlahan di atas outline taskbar */}
+        <motion.div
+          aria-hidden="true"
+          data-testid="nav-snow-pile"
+          initial={isReducedMotionPreferred() ? { scaleY: 1, opacity: 1 } : { scaleY: 0.22, opacity: 0.5 }}
+          animate={{ scaleY: 1, opacity: 1 }}
+          transition={
+            isReducedMotionPreferred()
+              ? { duration: 0 }
+              : { duration: 22, ease: [0.22, 0.8, 0.36, 1] }
+          }
+          style={{ transformOrigin: 'bottom center' }}
+          className="pointer-events-none absolute -top-[10px] left-[22px] right-[22px] h-[16px] z-20 select-none"
+        >
+          <svg
+            viewBox="0 0 320 22"
+            preserveAspectRatio="none"
+            className="w-full h-full overflow-visible"
+            style={{ filter: 'drop-shadow(0 2px 3px rgba(105, 152, 204, 0.28))' }}
+          >
+            {/* Lapisan belakang salju biru es lembut untuk kedalaman */}
+            <path
+              d="M4,15 C18,6 42,4 64,9 C88,2 122,1 154,8 C184,1 224,2 254,8 C278,4 300,6 316,15 L316,17 L4,17 Z"
+              fill="#DFEFFD"
+              opacity="0.9"
+            />
+            {/* Gundukan salju putih utama + lelehan tipis di tepi outline atas */}
+            <path
+              d="M2,15 C16,7 38,5 58,10 C82,2 116,1 146,9 C176,2 214,2 246,9 C272,4 298,7 318,15 C312,17 302,16 292,16 C284,16 280,20 273,19 C266,18 263,15 253,15 C238,15 228,17 214,16 C204,15 198,20 190,19 C182,18 179,15 168,15 C150,15 138,16 122,16 C112,16 106,20 98,19 C90,18 87,15 76,15 C58,15 44,17 26,16 C16,16 8,17 2,15 Z"
+              fill="#FFFFFF"
+              stroke="rgba(164, 206, 246, 0.72)"
+              strokeWidth="1.1"
+              strokeLinejoin="round"
+            />
+            {/* Kilau es halus di puncak gundukan */}
+            <path
+              d="M92,6 C104,4 118,4 130,6 M192,6 C206,4 220,4 232,6"
+              fill="none"
+              stroke="rgba(225, 241, 255, 0.95)"
+              strokeWidth="1.4"
+              strokeLinecap="round"
+            />
+          </svg>
+        </motion.div>
+
+        <div className="relative h-[64px] rounded-full bg-[#FAF9F6]/88 backdrop-blur-xl border border-black/[0.06] shadow-[0_12px_32px_rgba(23,23,26,0.08)] p-1.5 grid grid-cols-3 gap-1 items-center transform-gpu">
           {items.map((item) => {
             const isActive = activeTab === item.id;
             return (

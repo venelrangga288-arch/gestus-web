@@ -15,12 +15,23 @@ export interface HandLandmark {
 
 export interface WristSample {
   x: number;
+  y?: number;
   t: number;
 }
 
-export type GestureId = 'huruf-c' | 'halo' | 'angka-1' | 'angka-2' | 'angka-5';
+export type GestureId =
+  | 'huruf-c'
+  | 'halo'
+  | 'angka-1'
+  | 'angka-2'
+  | 'angka-5'
+  | 'tidak'
+  | 'terima-kasih'
+  | 'maaf'
+  | 'minum';
 export type FingerName = 'thumb' | 'index' | 'middle' | 'ring' | 'pinky';
 export type FingerTargetState = 'straight' | 'curved' | 'bent';
+export type GestureTrackingMode = 'static' | 'dynamic';
 
 export const FINGER_ORDER: FingerName[] = ['thumb', 'index', 'middle', 'ring', 'pinky'];
 
@@ -32,6 +43,7 @@ export interface GestureChallenge {
   fallbackGuide: string;
   xpReward: number;
   holdDurationMs: number;
+  mode?: GestureTrackingMode;
   fingerTargets: Record<FingerName, FingerTargetState>;
 }
 
@@ -165,6 +177,51 @@ export function detectWaveMotion(samples: WristSample[], nowMs: number): boolean
   }
 
   return reversals >= 2;
+}
+
+/**
+ * Cek gerakan melingkar (CIRCLE — sesuai spec Zeropro untuk isyarat MAAF / TOLONG):
+ * rentang gerak X dan Y masing-masing >= 0.055 dalam 1,6 detik terakhir.
+ */
+export function detectCircleMotion(samples: WristSample[], nowMs: number): boolean {
+  const recent = samples.filter((s) => nowMs - s.t <= 1600 && typeof s.y === 'number');
+  if (recent.length < 6) return false;
+
+  let minX = Infinity;
+  let maxX = -Infinity;
+  let minY = Infinity;
+  let maxY = -Infinity;
+  let pathLen = 0;
+
+  for (let i = 0; i < recent.length; i++) {
+    const sx = recent[i].x;
+    const sy = recent[i].y as number;
+    if (sx < minX) minX = sx;
+    if (sx > maxX) maxX = sx;
+    if (sy < minY) minY = sy;
+    if (sy > maxY) maxY = sy;
+    if (i > 0) {
+      pathLen += Math.hypot(sx - recent[i - 1].x, sy - (recent[i - 1].y as number));
+    }
+  }
+
+  return maxX - minX >= 0.055 && maxY - minY >= 0.055 && pathLen >= 0.18;
+}
+
+/**
+ * Cek gerakan naik atau turun/maju (ARC / LINEAR — sesuai spec Zeropro untuk MINUM & TERIMA_KASIH).
+ */
+export function detectVerticalMotion(
+  samples: WristSample[],
+  nowMs: number,
+  direction: 'up' | 'down'
+): boolean {
+  const recent = samples.filter((s) => nowMs - s.t <= 1400 && typeof s.y === 'number');
+  if (recent.length < 4) return false;
+  const firstY = recent[0].y as number;
+  const lastY = recent[recent.length - 1].y as number;
+  const dy = lastY - firstY;
+  return direction === 'up' ? dy <= -0.065 : dy >= 0.065;
 }
 
 const FINGER_HINT_MAP: Record<FingerName, Record<FingerTargetState, string>> = {
@@ -357,6 +414,114 @@ export function evaluateGesture(
         feedback: matched
           ? 'Bentuk C mantap! Tahan sebentar…'
           : getFirstSpecificHint(fingerMatch, challengeDef.fingerTargets, 'Lengkungkan jari membentuk C'),
+      };
+    }
+
+    case 'tidak': {
+      // Zeropro Spec v1.0: INDEX_1 + OSCILLATION (goyang telunjuk kiri-kanan)
+      const fingerMatch: Record<FingerName, boolean> = {
+        thumb: !thumbUp || true,
+        index: indexUp,
+        middle: middleCurled,
+        ring: ringCurled,
+        pinky: pinkyCurled,
+      };
+      const poseOk = indexUp && middleCurled && ringCurled && pinkyCurled;
+      if (!poseOk) {
+        return {
+          matched: false,
+          fingerMatch,
+          feedback: getFirstSpecificHint(fingerMatch, challengeDef.fingerTargets, 'Tegakkan jari telunjuk dulu'),
+        };
+      }
+      const shaken = detectWaveMotion(wristHistory, nowMs);
+      return {
+        matched: shaken,
+        fingerMatch,
+        feedback: shaken ? 'Gerakan TIDAK terdeteksi!' : 'Goyangkan telunjuk kiri-kanan 2 kali',
+      };
+    }
+
+    case 'terima-kasih': {
+      // Zeropro Spec v1.0: FLAT_B + ARC forward/downward sweep
+      const fingerMatch: Record<FingerName, boolean> = {
+        thumb: thumbUp || true,
+        index: indexUp,
+        middle: middleUp,
+        ring: ringUp,
+        pinky: pinkyUp,
+      };
+      const flatHand = indexUp && middleUp && ringUp && pinkyUp;
+      if (!flatHand) {
+        return {
+          matched: false,
+          fingerMatch,
+          feedback: getFirstSpecificHint(fingerMatch, challengeDef.fingerTargets, 'Buka 4 jari rata dekat dagu'),
+        };
+      }
+      const swept = detectVerticalMotion(wristHistory, nowMs, 'down');
+      return {
+        matched: swept,
+        fingerMatch,
+        feedback: swept ? 'Gerakan TERIMA KASIH mantap!' : 'Ayunkan telapak dari dagu ke depan-bawah',
+      };
+    }
+
+    case 'maaf': {
+      // Zeropro Spec v1.0: FIST_A + CIRCLE di depan dada
+      const indexCurled = isFingerCurled(landmarks, LM.INDEX_MCP, LM.INDEX_PIP, LM.INDEX_TIP);
+      const fingerMatch: Record<FingerName, boolean> = {
+        thumb: true,
+        index: indexCurled,
+        middle: middleCurled,
+        ring: ringCurled,
+        pinky: pinkyCurled,
+      };
+      const fistOk = indexCurled && middleCurled && ringCurled && pinkyCurled;
+      if (!fistOk) {
+        return {
+          matched: false,
+          fingerMatch,
+          feedback: getFirstSpecificHint(fingerMatch, challengeDef.fingerTargets, 'Kepalkan tangan (FIST A)'),
+        };
+      }
+      const circled = detectCircleMotion(wristHistory, nowMs);
+      return {
+        matched: circled,
+        fingerMatch,
+        feedback: circled ? 'Gerakan melingkar MAAF terdeteksi!' : 'Putar kepalan melingkar lembut di dada',
+      };
+    }
+
+    case 'minum': {
+      // Zeropro Spec v1.0: CUP_C + UP (gerak naik ke arah mulut)
+      const palm = getPalmScale(landmarks);
+      const indexCurved = isFingerCurved(landmarks, LM.INDEX_MCP, LM.INDEX_TIP);
+      const middleCurved = isFingerCurved(landmarks, LM.MIDDLE_MCP, LM.MIDDLE_TIP);
+      const ringCurved = isFingerCurved(landmarks, LM.RING_MCP, LM.RING_TIP);
+      const pinkyCurved = isFingerCurved(landmarks, LM.PINKY_MCP, LM.PINKY_TIP);
+      const thumbIndexGap = distance2D(landmarks[LM.THUMB_TIP], landmarks[LM.INDEX_TIP]) / palm;
+      const cupOk = thumbIndexGap >= 0.38 && thumbIndexGap <= 1.45 && indexCurved && middleCurved;
+
+      const fingerMatch: Record<FingerName, boolean> = {
+        thumb: thumbIndexGap >= 0.38 && thumbIndexGap <= 1.45,
+        index: indexCurved,
+        middle: middleCurved,
+        ring: ringCurved,
+        pinky: pinkyCurved,
+      };
+      if (!cupOk) {
+        return {
+          matched: false,
+          fingerMatch,
+          feedback: getFirstSpecificHint(fingerMatch, challengeDef.fingerTargets, 'Bentuk tangan seperti memegang gelas (C)'),
+        };
+      }
+      const lifted = detectVerticalMotion(wristHistory, nowMs, 'up');
+      return {
+        matched: lifted,
+        fingerMatch,
+        feedback: lifted ? 'Gerakan MINUM terdeteksi!' : 'Angkat tangan bentuk gelas ke arah mulut',
       };
     }
 

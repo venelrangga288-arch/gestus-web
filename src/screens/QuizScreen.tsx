@@ -5,6 +5,7 @@ import {
   calculateQuizReward,
   generateQuizQuestions,
   type LearningNode,
+  type QuizQuestion,
 } from '../data/lessons';
 import {
   BUTTON_SPRING,
@@ -45,7 +46,7 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({
   onEdgeFlash,
   onFinish,
 }) => {
-  const questions = useMemo(
+  const initialQuestions = useMemo(
     () => generateQuizQuestions(node.id, 5, undefined, system),
     [node.id, system]
   );
@@ -53,13 +54,18 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({
   const meta = SYSTEM_META[system];
   const heroVariant = system === 'sibi' ? 'sibi-star' : 'orange';
 
+  const [queue, setQueue] = useState<Array<{ question: QuizQuestion; isRetry: boolean }>>(() =>
+    initialQuestions.map((q) => ({ question: q, isRetry: false }))
+  );
   const [currentIndex, setCurrentIndex] = useState(0);
   const [selectedOption, setSelectedOption] = useState<string | null>(null);
   const [checked, setChecked] = useState(false);
-  const [correctCount, setCorrectCount] = useState(0);
+  const [firstTryCorrectCount, setFirstTryCorrectCount] = useState(0);
+  const [masteredCount, setMasteredCount] = useState(0);
   const [showResults, setShowResults] = useState(false);
 
-  const currentQuestion = questions[currentIndex];
+  const currentEntry = queue[currentIndex];
+  const currentQuestion = currentEntry.question;
   const isCorrect = checked && selectedOption === currentQuestion.correctLabel;
   const isWrong = checked && selectedOption !== currentQuestion.correctLabel;
 
@@ -69,17 +75,22 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({
     if (!selectedOption || checked) return;
     setChecked(true);
     if (selectedOption === currentQuestion.correctLabel) {
-      setCorrectCount((c) => c + 1);
+      if (!currentEntry.isRetry) {
+        setFirstTryCorrectCount((c) => c + 1);
+      }
+      setMasteredCount((c) => Math.min(initialQuestions.length, c + 1));
       triggerHaptic('correct');
       onEdgeFlash('correct');
     } else {
+      // Ulangi soal yang salah di akhir sesi agar user benar-benar paham sebelum selesai
+      setQueue((prev) => [...prev, { question: currentQuestion, isRetry: true }]);
       triggerHaptic('wrong');
       onEdgeFlash('wrong');
     }
   };
 
   const handleNext = () => {
-    if (currentIndex + 1 >= questions.length) {
+    if (currentIndex + 1 >= queue.length) {
       if (streakWillIncrease) {
         triggerHaptic('streak');
         onEdgeFlash('streak');
@@ -102,7 +113,7 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({
   };
 
   if (showResults) {
-    const reward = calculateQuizReward(correctCount, questions.length);
+    const reward = calculateQuizReward(firstTryCorrectCount, initialQuestions.length);
     const displayStreak = streakWillIncrease ? currentStreak + 1 : currentStreak;
 
     return (
@@ -125,6 +136,7 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({
               size={132}
               mood={reward.isPerfect ? 'cheer' : 'happy'}
               showShadow
+              santaHat={false}
               seed={44}
               ariaLabel="Maskot merayakan hasil latihan"
             />
@@ -136,7 +148,7 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({
           <p className="mt-2 text-[15px] text-[#4A4F5C] max-w-[280px]">
             {COPY.quiz.resultSummaryPrefix}{' '}
             <strong className="font-bold text-[#1C2333]">
-              {correctCount} dari {questions.length}
+              {firstTryCorrectCount} dari {initialQuestions.length}
             </strong>{' '}
             soal {node.title} ({meta.name}).
           </p>
@@ -145,7 +157,7 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({
             <div className="rounded-[18px] bg-white border border-[#E7E5DE] p-3.5 flex flex-col items-center">
               <span className="text-[12px] font-medium text-[#666A73]">{COPY.quiz.resultScoreLabel}</span>
               <span className="mt-1 text-[20px] font-extrabold text-[#1C2333] tabular-nums">
-                {correctCount}/{questions.length}
+                {firstTryCorrectCount}/{initialQuestions.length}
               </span>
             </div>
 
@@ -214,12 +226,14 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({
             data-testid="quiz-counter"
             className="text-[12.5px] font-medium text-[#666A73] tabular-nums whitespace-nowrap"
           >
-            {COPY.quiz.counter(currentIndex + 1, questions.length)}
+            {currentEntry.isRetry
+              ? `Ulangi • ${currentIndex + 1}/${queue.length}`
+              : COPY.quiz.counter(currentIndex + 1, initialQuestions.length)}
           </span>
         </header>
 
         <div className="mt-1.5">
-          <SegmentProgress total={questions.length} filled={currentIndex + 1} />
+          <SegmentProgress total={initialQuestions.length} filled={masteredCount} />
         </div>
       </div>
 
@@ -242,6 +256,7 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({
               variant={heroVariant}
               size={102}
               mood={mascotMood}
+              santaHat={false}
               seed={currentIndex + 20}
               ariaLabel="Maskot pemandu kuis"
             />
@@ -323,7 +338,7 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({
           </PrimaryButton>
         ) : (
           <PrimaryButton labelKey={`next-${currentIndex}`} onClick={handleNext}>
-            {currentIndex + 1 >= questions.length
+            {currentIndex + 1 >= queue.length
               ? COPY.quiz.seeResultsCta
               : COPY.quiz.nextCta}
           </PrimaryButton>

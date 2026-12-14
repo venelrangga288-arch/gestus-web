@@ -36,7 +36,10 @@ export const VideoCard: React.FC<VideoCardProps> = ({
   const [progress, setProgress] = useState(0.32);
   const [replayCount, setReplayCount] = useState(0);
 
-  const hasValidVideo = Boolean(videoUrl && videoUrl.trim()) && !videoFailed;
+  const hasValidMedia = Boolean(videoUrl && videoUrl.trim()) && !videoFailed;
+  const isImageAsset = hasValidMedia && /\.(webp|png|jpe?g|svg)(\?.*)?$/i.test(videoUrl);
+  const isSvgAsset = hasValidMedia && /\.svg(\?.*)?$/i.test(videoUrl);
+  const hasValidVideo = hasValidMedia && !isImageAsset;
   const systemLabel = system === 'sibi' ? 'SIBI' : 'BISINDO';
 
   useEffect(() => {
@@ -114,10 +117,36 @@ export const VideoCard: React.FC<VideoCardProps> = ({
           loop
           muted
           playsInline
+          controls={false}
+          disablePictureInPicture
+          controlsList="nodownload noplaybackrate noremoteplayback"
           aria-label={`Video gerakan isyarat ${systemLabel}`}
           onTimeUpdate={handleTimeUpdate}
+          onPause={(e) => {
+            const v = e.currentTarget;
+            if (!document.hidden && v.isConnected) {
+              v.play().catch(() => {});
+            }
+          }}
+          onEnded={(e) => {
+            const v = e.currentTarget;
+            v.currentTime = 0;
+            v.play().catch(() => {});
+          }}
           onError={() => setVideoFailed(true)}
-          className="w-full h-full object-cover"
+          className="w-full h-full object-cover object-center scale-[1.03] pointer-events-none select-none"
+        />
+      ) : isImageAsset ? (
+        <img
+          src={videoUrl}
+          alt={`Gambar gerakan isyarat ${labelForAlt} (${systemLabel})`}
+          draggable={false}
+          onError={() => setVideoFailed(true)}
+          className={
+            isSvgAsset
+              ? 'w-full h-full object-contain p-5 pointer-events-none select-none'
+              : 'w-full h-full object-cover object-top pointer-events-none select-none'
+          }
         />
       ) : (
         <div
@@ -138,6 +167,7 @@ export const VideoCard: React.FC<VideoCardProps> = ({
               variant={system === 'sibi' ? 'sibi-star' : 'blue-bunny'}
               size={compact ? 48 : 58}
               mood="idle"
+              santaHat={false}
               interactive={false}
               seed={replayCount + 3}
             />
@@ -158,11 +188,64 @@ export const VideoCard: React.FC<VideoCardProps> = ({
         </div>
       )}
 
-      {/* Subtle bottom scrim for slim progress bar */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-black/26 to-transparent"
-      />
+      {/* Subtle bottom scrim & video controls only for video/placeholder (not static images) */}
+      {!isImageAsset && (
+        <>
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-black/26 to-transparent"
+          />
+
+          {/* Top-right speed & loop controls */}
+          <div className="absolute top-2.5 right-2.5 z-20 flex items-center gap-1.5">
+            <motion.button
+              type="button"
+              whileTap={{ scale: 0.94 }}
+              transition={BUTTON_SPRING}
+              onClick={handleToggleSpeed}
+              aria-label={
+                slowMo
+                  ? 'Kecepatan lambat 0.5x aktif, ketuk untuk kembali ke 1x'
+                  : 'Perlambat video ke 0.5x'
+              }
+              aria-pressed={slowMo}
+              className={`h-[30px] min-w-[44px] px-2.5 rounded-full text-[12px] font-semibold backdrop-blur-md transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1C2333] ${
+                slowMo
+                  ? 'bg-[#B7F06A] text-[#1F3A12] ring-1 ring-[#1F3A12]/20 shadow-sm'
+                  : 'bg-white/90 text-[#1C2333] hover:bg-white shadow-sm'
+              }`}
+            >
+              {slowMo ? '0.5x •' : '0.5x'}
+            </motion.button>
+
+            <motion.button
+              type="button"
+              whileTap={{ scale: 0.94 }}
+              transition={BUTTON_SPRING}
+              onClick={handleReplay}
+              aria-label="Putar ulang video isyarat"
+              className="w-[32px] h-[32px] rounded-full bg-white/90 hover:bg-white text-[#1C2333] backdrop-blur-md flex items-center justify-center shadow-sm cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1C2333]"
+            >
+              <Icon name="replay" size={16} />
+            </motion.button>
+          </div>
+
+          {/* Slim progress bar with white marker dot */}
+          <div className="absolute inset-x-3.5 bottom-3 z-20 flex items-center">
+            <div className="relative w-full h-[3px] rounded-full bg-white/45">
+              <div
+                className="h-full rounded-full bg-white transition-[width] duration-100"
+                style={{ width: `${Math.max(4, Math.min(100, progress * 100))}%` }}
+              />
+              <span
+                aria-hidden="true"
+                className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-[10px] h-[10px] rounded-full bg-white shadow-[0_1px_4px_rgba(0,0,0,0.28)]"
+                style={{ left: `${Math.max(4, Math.min(98, progress * 100))}%` }}
+              />
+            </div>
+          </div>
+        </>
+      )}
 
       {/* Top-left "Materi contoh" pill when verified === false (poin 4.7) */}
       {!verified && (
@@ -172,55 +255,6 @@ export const VideoCard: React.FC<VideoCardProps> = ({
           </span>
         </div>
       )}
-
-      {/* Top-right speed & loop controls */}
-      <div className="absolute top-2.5 right-2.5 z-20 flex items-center gap-1.5">
-        <motion.button
-          type="button"
-          whileTap={{ scale: 0.94 }}
-          transition={BUTTON_SPRING}
-          onClick={handleToggleSpeed}
-          aria-label={
-            slowMo
-              ? 'Kecepatan lambat 0.5x aktif, ketuk untuk kembali ke 1x'
-              : 'Perlambat video ke 0.5x'
-          }
-          aria-pressed={slowMo}
-          className={`h-[30px] min-w-[44px] px-2.5 rounded-full text-[12px] font-semibold backdrop-blur-md transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1C2333] ${
-            slowMo
-              ? 'bg-[#B7F06A] text-[#1F3A12] ring-1 ring-[#1F3A12]/20 shadow-sm'
-              : 'bg-white/90 text-[#1C2333] hover:bg-white shadow-sm'
-          }`}
-        >
-          {slowMo ? '0.5x •' : '0.5x'}
-        </motion.button>
-
-        <motion.button
-          type="button"
-          whileTap={{ scale: 0.94 }}
-          transition={BUTTON_SPRING}
-          onClick={handleReplay}
-          aria-label="Putar ulang video isyarat"
-          className="w-[32px] h-[32px] rounded-full bg-white/90 hover:bg-white text-[#1C2333] backdrop-blur-md flex items-center justify-center shadow-sm cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1C2333]"
-        >
-          <Icon name="replay" size={16} />
-        </motion.button>
-      </div>
-
-      {/* Slim progress bar with white marker dot */}
-      <div className="absolute inset-x-3.5 bottom-3 z-20 flex items-center">
-        <div className="relative w-full h-[3px] rounded-full bg-white/45">
-          <div
-            className="h-full rounded-full bg-white transition-[width] duration-100"
-            style={{ width: `${Math.max(4, Math.min(100, progress * 100))}%` }}
-          />
-          <span
-            aria-hidden="true"
-            className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-[10px] h-[10px] rounded-full bg-white shadow-[0_1px_4px_rgba(0,0,0,0.28)]"
-            style={{ left: `${Math.max(4, Math.min(98, progress * 100))}%` }}
-          />
-        </div>
-      </div>
     </div>
   );
 };

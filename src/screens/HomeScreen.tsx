@@ -227,8 +227,45 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
         <section
           aria-label={`Progres ${unit.eyebrow}`}
           data-testid={unitIndex === 0 ? 'unit-progress-card' : `unit-progress-card-${unit.id}`}
-          className="mx-4 mt-3 mb-5 rounded-[20px] px-4 py-3.5 bg-gradient-to-r from-[#FDFCFA] via-[#FDF9F5] to-[#FBF0E7] border border-black/[0.05] shadow-[0_6px_20px_rgba(23,23,26,0.04)]"
+          className="relative mx-4 mt-3 mb-5 rounded-[20px] px-4 py-3.5 bg-gradient-to-r from-[#FDFCFA] via-[#FDF9F5] to-[#FBF0E7] border border-black/[0.05] shadow-[0_6px_20px_rgba(23,23,26,0.04)]"
         >
+          {/* Lapisan salju tipis di tepi atas kartu Unit */}
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 280 14"
+            preserveAspectRatio="none"
+            className="pointer-events-none absolute -top-[4px] left-5 right-12 h-[10px] w-[calc(100%-68px)] overflow-visible"
+          >
+            <path
+              d="M 2,8 C 22,2 48,3 72,7 C 98,2 128,1 156,7 C 186,2 218,3 246,7 C 260,4 270,5 278,8 C 268,10 250,9 234,9 C 226,9 222,12 216,11 C 210,10 206,8 196,8 C 174,8 156,9 138,9 C 128,9 124,12 118,11 C 112,10 108,8 96,8 C 72,8 52,9 32,9 C 20,9 10,10 2,8 Z"
+              fill="#FFFFFF"
+              stroke="rgba(164, 206, 246, 0.65)"
+              strokeWidth="1"
+            />
+          </svg>
+
+          {/* Ornamen daun holly + berry merah Natal di pojok kanan atas banner */}
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 36 32"
+            className="pointer-events-none absolute -top-2 -right-1.5 w-8 h-7 overflow-visible"
+          >
+            <path
+              d="M 18,14 C 12,8 5,9 2,14 C 7,17 11,20 18,17 Z"
+              fill="#2F9E66"
+              stroke="#1F7A4D"
+              strokeWidth="0.9"
+            />
+            <path
+              d="M 19,14 C 24,5 31,5 34,11 C 29,15 26,18 19,16 Z"
+              fill="#38B275"
+              stroke="#1F7A4D"
+              strokeWidth="0.9"
+            />
+            <circle cx="17" cy="14" r="2.8" fill="#E5484D" />
+            <circle cx="21.5" cy="16.5" r="2.5" fill="#D9383D" />
+            <circle cx="16.5" cy="18.2" r="2.3" fill="#F25C61" />
+          </svg>
           <div className="text-[10px] font-semibold tracking-[0.08em] uppercase text-[#8C877E] leading-none">
             {unit.eyebrow}
           </div>

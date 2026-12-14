@@ -1,4 +1,6 @@
 import React from 'react';
+import { SnowfallOverlay } from './SnowfallOverlay';
+import { ChristmasLights } from './ChristmasLights';
 
 interface MobileFrameProps {
   children: React.ReactNode;
@@ -31,6 +33,8 @@ export const MobileFrame: React.FC<MobileFrameProps> = ({ children }) => {
         className="relative w-full h-full sm:h-[min(844px,calc(100dvh-1.5rem))] sm:max-w-[390px] bg-[#F7F6F1] sm:rounded-[34px] sm:shadow-[0_24px_70px_-18px_rgba(28,35,51,0.16),0_2px_12px_rgba(28,35,51,0.06)] sm:border sm:border-white/80 overflow-hidden flex flex-col"
       >
         {children}
+        <ChristmasLights />
+        <SnowfallOverlay />
       </div>
     </div>
   );

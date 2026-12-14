@@ -34,6 +34,7 @@ export interface MascotProps {
   /** Saat kamera aktif tapi belum ada tangan, Gesta melirik mencari */
   searchingHand?: boolean;
   showShadow?: boolean;
+  santaHat?: boolean;
   interactive?: boolean;
   /** Drag elastis khusus maskot hero di Selamat Datang & Profil (poin 5.6) */
   draggable?: boolean;
@@ -144,6 +145,7 @@ const MascotBase: React.FC<MascotProps> = ({
   handFocus = null,
   searchingHand = false,
   showShadow = false,
+  santaHat = true,
   interactive = true,
   draggable = false,
   seed,
@@ -1019,6 +1021,37 @@ const MascotBase: React.FC<MascotProps> = ({
             <svg viewBox="0 0 100 100" className="w-full h-full overflow-visible" aria-hidden="true">
               {renderBody()}
               {renderFace()}
+
+              {/* Topi Santa edisi Natal (hanya di halaman, nonaktif saat bermain) */}
+              {santaHat && (
+                <g transform="translate(50 18) rotate(-14) translate(-50 -18)">
+                  <path
+                    d="M 33,22 C 37,6 53,1 66,9 C 69,11 72,14 73,17 C 64,15 57,17 55,22 Z"
+                    fill="#E13B3F"
+                    stroke="#B92529"
+                    strokeWidth="1.2"
+                    strokeLinejoin="round"
+                  />
+                  <path
+                    d="M 41,16 C 46,9 54,7 61,10"
+                    fill="none"
+                    stroke="rgba(255,255,255,0.35)"
+                    strokeWidth="1.6"
+                    strokeLinecap="round"
+                  />
+                  <circle cx="74" cy="17" r="4.3" fill="#FFFFFF" stroke="#E5E7EB" strokeWidth="1" />
+                  <rect
+                    x="30"
+                    y="19.5"
+                    width="30"
+                    height="7"
+                    rx="3.5"
+                    fill="#FFFFFF"
+                    stroke="#E5E7EB"
+                    strokeWidth="1"
+                  />
+                </g>
+              )}
 
               {/* Accessories: floating SVG "z z" for sleeping mascot */}
               {effectiveMood === 'sleep' && (

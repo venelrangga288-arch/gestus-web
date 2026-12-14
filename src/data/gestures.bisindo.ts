@@ -14,6 +14,7 @@ export const BISINDO_AI_CHALLENGES: GestureChallenge[] = [
       'Lengkungkan keempat jari bersamaan dan posisikan jempol di bawah hingga membentuk kurva huruf C.',
     xpReward: 25,
     holdDurationMs: 1000,
+    mode: 'static',
     fingerTargets: {
       thumb: 'curved',
       index: 'curved',
@@ -30,13 +31,86 @@ export const BISINDO_AI_CHALLENGES: GestureChallenge[] = [
     fallbackGuide:
       'Buka kelima jari tangan menghadap depan, lalu lambaikan pergelangan ke kiri dan kanan 2 kali.',
     xpReward: 25,
-    holdDurationMs: 900,
+    holdDurationMs: 700,
+    mode: 'dynamic',
     fingerTargets: {
       thumb: 'straight',
       index: 'straight',
       middle: 'straight',
       ring: 'straight',
       pinky: 'straight',
+    },
+  },
+  {
+    id: 'tidak',
+    title: 'Tiru Isyarat Tidak',
+    label: 'Tidak',
+    shortHint: 'Tegakkan telunjuk lalu goyangkan kiri-kanan',
+    fallbackGuide:
+      'Tegakkan jari telunjuk (INDEX_1), lalu goyangkan ke kiri dan kanan 2 kali sesuai spesifikasi BISINDO.',
+    xpReward: 30,
+    holdDurationMs: 700,
+    mode: 'dynamic',
+    fingerTargets: {
+      thumb: 'bent',
+      index: 'straight',
+      middle: 'bent',
+      ring: 'bent',
+      pinky: 'bent',
+    },
+  },
+  {
+    id: 'terima-kasih',
+    title: 'Tiru Terima Kasih',
+    label: 'Terima kasih',
+    shortHint: 'Buka 4 jari dekat dagu lalu ayunkan ke depan',
+    fallbackGuide:
+      'Rapatkan keempat jari terbuka di dekat dagu (FLAT_B), lalu ayunkan lembut ke depan-bawah.',
+    xpReward: 30,
+    holdDurationMs: 700,
+    mode: 'dynamic',
+    fingerTargets: {
+      thumb: 'straight',
+      index: 'straight',
+      middle: 'straight',
+      ring: 'straight',
+      pinky: 'straight',
+    },
+  },
+  {
+    id: 'maaf',
+    title: 'Tiru Isyarat Maaf',
+    label: 'Maaf',
+    shortHint: 'Kepalkan tangan lalu putar melingkar di dada',
+    fallbackGuide:
+      'Kepalkan tangan (FIST_A) di depan dada, lalu gerakkan melingkar lembut.',
+    xpReward: 30,
+    holdDurationMs: 700,
+    mode: 'dynamic',
+    fingerTargets: {
+      thumb: 'bent',
+      index: 'bent',
+      middle: 'bent',
+      ring: 'bent',
+      pinky: 'bent',
+    },
+  },
+  {
+    id: 'minum',
+    title: 'Tiru Isyarat Minum',
+    label: 'Minum',
+    shortHint: 'Bentuk tangan seperti gelas lalu angkat ke mulut',
+    fallbackGuide:
+      'Lengkungkan jari seperti memegang gelas (CUP_C), lalu gerakkan naik ke arah mulut.',
+    xpReward: 30,
+    holdDurationMs: 700,
+    mode: 'dynamic',
+    fingerTargets: {
+      thumb: 'curved',
+      index: 'curved',
+      middle: 'curved',
+      ring: 'curved',
+      pinky: 'curved',
     },
   },
   {
@@ -48,6 +122,7 @@ export const BISINDO_AI_CHALLENGES: GestureChallenge[] = [
       'Angkat hanya jari telunjuk lurus ke atas, sementara jari tengah, manis, dan kelingking ditekuk.',
     xpReward: 25,
     holdDurationMs: 1000,
+    mode: 'static',
     fingerTargets: {
       thumb: 'bent',
       index: 'straight',
@@ -65,6 +140,7 @@ export const BISINDO_AI_CHALLENGES: GestureChallenge[] = [
       'Angkat jari telunjuk dan jari tengah lurus ke atas membentuk huruf V, tekuk jari manis & kelingking.',
     xpReward: 25,
     holdDurationMs: 1000,
+    mode: 'static',
     fingerTargets: {
       thumb: 'bent',
       index: 'straight',
@@ -82,6 +158,7 @@ export const BISINDO_AI_CHALLENGES: GestureChallenge[] = [
       'Rentangkan kelima jari tangan lurus dan terbuka penuh menghadap kamera.',
     xpReward: 25,
     holdDurationMs: 1000,
+    mode: 'static',
     fingerTargets: {
       thumb: 'straight',
       index: 'straight',

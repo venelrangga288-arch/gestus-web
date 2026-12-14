@@ -63,11 +63,14 @@ const HAPTIC_PATTERNS: Record<HapticKind, number | number[]> = {
   streak: [14, 28, 14, 28, 42],
 };
 
+import { playSfx } from './soundEffects';
+
 /**
- * Getar lembut opsional (ramah Tuli & tactile press).
+ * Getar lembut opsional (ramah Tuli & tactile press) + SFX UI.
  * Dibungkus try/catch agar aman di iOS Safari atau browser yang memblokir vibrate.
  */
 export function triggerHaptic(kind: HapticKind = 'tap'): void {
+  playSfx(kind);
   try {
     if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
       navigator.vibrate(HAPTIC_PATTERNS[kind]);

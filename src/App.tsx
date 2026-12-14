@@ -9,7 +9,9 @@ import {
   PAGE_SPRING,
   REDUCED_CROSSFADE,
   isReducedMotionPreferred,
+  triggerHaptic,
 } from './utils/motionTokens';
+import { isBgmMuted, setBgmMuted, setBgmScreenActive } from './utils/bgmPlayer';
 import { MobileFrame } from './components/MobileFrame';
 import { BottomNav, type NavTab } from './components/BottomNav';
 import { Toast, type ToastData } from './components/Toast';
@@ -103,6 +105,22 @@ export default function App() {
     kind: Exclude<EdgeFlashKind, null>;
   } | null>(null);
   const [newlyUnlockedNodeId, setNewlyUnlockedNodeId] = useState<string | null>(null);
+  const [bgmMuted, setBgmMutedState] = useState<boolean>(() => isBgmMuted());
+
+  const isPracticeView = view.type === 'quiz' || view.type === 'ai-practice';
+
+  useEffect(() => {
+    setBgmScreenActive(!isPracticeView);
+  }, [isPracticeView]);
+
+  const handleToggleBgm = useCallback(() => {
+    triggerHaptic('tap');
+    setBgmMutedState((prev) => {
+      const next = !prev;
+      setBgmMuted(next);
+      return next;
+    });
+  }, []);
 
   const toastTimerRef = useRef<number | null>(null);
   const flashTimerRef = useRef<number | null>(null);
@@ -405,6 +423,55 @@ export default function App() {
             )}
           </motion.div>
         </AnimatePresence>
+
+        {/* Tombol toggle backsound Natal (otomatis tersembunyi & fade-out saat Kuis / Praktik AI) */}
+        {!isPracticeView && (
+          <button
+            type="button"
+            onClick={handleToggleBgm}
+            aria-label={bgmMuted ? 'Nyalakan musik latar Natal' : 'Matikan musik latar Natal'}
+            title={bgmMuted ? 'Nyalakan musik latar' : 'Matikan musik latar'}
+            data-testid="bgm-toggle-btn"
+            className={`absolute ${
+              view.type === 'main'
+                ? 'bottom-[calc(92px+env(safe-area-inset-bottom))] left-4'
+                : 'top-[calc(14px+env(safe-area-inset-top))] left-4'
+            } z-[56] w-9 h-9 rounded-full bg-white/85 backdrop-blur-md border border-black/[0.07] shadow-[0_4px_14px_rgba(24,24,27,0.08)] flex items-center justify-center text-[#18181B] hover:bg-white active:scale-95 transition-all cursor-pointer`}
+          >
+            {bgmMuted ? (
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.9"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="w-4 h-4 text-[#78756E]"
+                aria-hidden="true"
+              >
+                <path d="M9 18V5l12-2v13" />
+                <circle cx="6" cy="18" r="3" />
+                <circle cx="18" cy="16" r="3" />
+                <line x1="2" y1="2" x2="22" y2="22" />
+              </svg>
+            ) : (
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.9"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="w-4 h-4 text-[#18181B]"
+                aria-hidden="true"
+              >
+                <path d="M9 18V5l12-2v13" />
+                <circle cx="6" cy="18" r="3" />
+                <circle cx="18" cy="16" r="3" />
+              </svg>
+            )}
+          </button>
+        )}
       </div>
     </MobileFrame>
   );

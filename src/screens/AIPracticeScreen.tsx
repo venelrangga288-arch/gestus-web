@@ -126,7 +126,11 @@ export const AIPracticeScreen: React.FC<AIPracticeScreenProps> = ({
       const primaryHand = frame.hands[0];
 
       if (primaryHand?.[0]) {
-        wristHistoryRef.current.push({ x: primaryHand[0].x, t: frame.timestampMs });
+        wristHistoryRef.current.push({
+          x: primaryHand[0].x,
+          y: primaryHand[0].y,
+          t: frame.timestampMs,
+        });
         wristHistoryRef.current = wristHistoryRef.current.filter(
           (s) => frame.timestampMs - s.t <= 1600
         );
@@ -287,6 +291,7 @@ export const AIPracticeScreen: React.FC<AIPracticeScreenProps> = ({
               size={134}
               mood="cheer"
               showShadow
+              santaHat={false}
               seed={61}
               ariaLabel="Maskot hijau merayakan selesai Praktik AI"
             />
@@ -410,12 +415,23 @@ export const AIPracticeScreen: React.FC<AIPracticeScreenProps> = ({
           />
         </div>
 
-        <h2
-          data-testid="ai-challenge-title"
-          className="mt-2 text-[23px] sm:text-[26px] font-bold leading-tight tracking-[-0.02em] text-[#1C2333] text-center shrink-0"
-        >
-          {challenge.title}
-        </h2>
+        <div className="mt-2 flex flex-col items-center shrink-0">
+          <span
+            className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold tracking-[0.01em] mb-1 ${
+              challenge.mode === 'dynamic'
+                ? 'bg-[#E5F2FF] text-[#1D4ED8] border border-[#BFDBFE]'
+                : 'bg-[#F1EFEA] text-[#525660] border border-black/[0.06]'
+            }`}
+          >
+            {challenge.mode === 'dynamic' ? 'Gerak Dinamis • BISINDO' : 'Pose Statis'}
+          </span>
+          <h2
+            data-testid="ai-challenge-title"
+            className="text-[23px] sm:text-[26px] font-bold leading-tight tracking-[-0.02em] text-[#1C2333] text-center"
+          >
+            {challenge.title}
+          </h2>
+        </div>
 
         <div className="relative my-auto py-1.5 flex items-center justify-center gap-3 w-full shrink-0">
           <div className="relative flex items-center justify-center shrink-0">
@@ -434,6 +450,7 @@ export const AIPracticeScreen: React.FC<AIPracticeScreenProps> = ({
                 shape="orb"
                 size={74}
                 mood={mascotMood}
+                santaHat={false}
                 handFocus={handFocus}
                 searchingHand={cameraStatus === 'active' && !handFocus && !matched}
                 seed={challengeIdx + 70}

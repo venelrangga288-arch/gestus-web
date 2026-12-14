@@ -101,18 +101,18 @@ export const Confetti: React.FC<ConfettiProps> = ({
     );
   }
 
-  // Celebration burst pieces
+  // Celebration burst pieces (palet Natal & Winter)
   const pieces = [
-    { tx: '-64px', ty: '-72px', rot: '-140deg', color: '#FF9A4D', shape: 'rect', delay: '0ms' },
-    { tx: '-34px', ty: '-88px', rot: '110deg', color: '#B7F06A', shape: 'circle', delay: '40ms' },
-    { tx: '8px', ty: '-94px', rot: '200deg', color: '#FF5CC8', shape: 'rect', delay: '20ms' },
-    { tx: '46px', ty: '-82px', rot: '-170deg', color: '#2F9BFF', shape: 'star', delay: '60ms' },
-    { tx: '72px', ty: '-54px', rot: '150deg', color: '#FFC83D', shape: 'rect', delay: '80ms' },
-    { tx: '-74px', ty: '-26px', rot: '90deg', color: '#5FD6A5', shape: 'star', delay: '50ms' },
-    { tx: '66px', ty: '-14px', rot: '-120deg', color: '#B79CF7', shape: 'circle', delay: '70ms' },
-    { tx: '-48px', ty: '28px', rot: '140deg', color: '#FF8AD3', shape: 'rect', delay: '90ms' },
-    { tx: '50px', ty: '34px', rot: '-160deg', color: '#8BE05A', shape: 'rect', delay: '110ms' },
-    { tx: '0px', ty: '-68px', rot: '220deg', color: '#FF7A2F', shape: 'star', delay: '30ms' },
+    { tx: '-64px', ty: '-72px', rot: '-140deg', color: '#E5484D', shape: 'rect', delay: '0ms' },
+    { tx: '-34px', ty: '-88px', rot: '110deg', color: '#2F9E66', shape: 'circle', delay: '40ms' },
+    { tx: '8px', ty: '-94px', rot: '200deg', color: '#F5B82E', shape: 'rect', delay: '20ms' },
+    { tx: '46px', ty: '-82px', rot: '-170deg', color: '#7CC4FA', shape: 'star', delay: '60ms' },
+    { tx: '72px', ty: '-54px', rot: '150deg', color: '#FFFFFF', shape: 'star', delay: '80ms' },
+    { tx: '-74px', ty: '-26px', rot: '90deg', color: '#2F9E66', shape: 'star', delay: '50ms' },
+    { tx: '66px', ty: '-14px', rot: '-120deg', color: '#E5484D', shape: 'circle', delay: '70ms' },
+    { tx: '-48px', ty: '28px', rot: '140deg', color: '#7CC4FA', shape: 'rect', delay: '90ms' },
+    { tx: '50px', ty: '34px', rot: '-160deg', color: '#F5B82E', shape: 'rect', delay: '110ms' },
+    { tx: '0px', ty: '-68px', rot: '220deg', color: '#E5484D', shape: 'star', delay: '30ms' },
   ];
 
   return (
