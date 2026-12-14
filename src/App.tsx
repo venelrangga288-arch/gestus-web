@@ -258,7 +258,7 @@ export default function App() {
   const viewKey = getViewKey(view);
 
   return (
-    <MobileFrame>
+    <MobileFrame hideFestiveOverlay={isPracticeView}>
       <Toast toast={toast} onDismiss={dismissToast} />
       <EdgeFlashOverlay flash={edgeFlash} />
 

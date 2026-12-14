@@ -14,6 +14,7 @@ export const SIBI_AI_CHALLENGES: GestureChallenge[] = [
       'Rapatkan keempat jari lalu lengkungkan bersama jempol satu tangan membentuk huruf C SIBI.',
     xpReward: 25,
     holdDurationMs: 1000,
+    mode: 'static',
     fingerTargets: {
       thumb: 'curved',
       index: 'curved',
@@ -31,6 +32,7 @@ export const SIBI_AI_CHALLENGES: GestureChallenge[] = [
       'Tegakkan jari telunjuk satu tangan ke atas dengan telapak menghadap depan.',
     xpReward: 25,
     holdDurationMs: 1000,
+    mode: 'static',
     fingerTargets: {
       thumb: 'bent',
       index: 'straight',
@@ -48,6 +50,7 @@ export const SIBI_AI_CHALLENGES: GestureChallenge[] = [
       'Tegakkan jari telunjuk dan jari tengah satu tangan, lipat jempol, jari manis, dan kelingking.',
     xpReward: 25,
     holdDurationMs: 1000,
+    mode: 'static',
     fingerTargets: {
       thumb: 'bent',
       index: 'straight',
@@ -65,6 +68,7 @@ export const SIBI_AI_CHALLENGES: GestureChallenge[] = [
       'Rentangkan semua lima jari satu tangan lurus menghadap kamera.',
     xpReward: 25,
     holdDurationMs: 1000,
+    mode: 'static',
     fingerTargets: {
       thumb: 'straight',
       index: 'straight',
@@ -82,6 +86,7 @@ export const SIBI_AI_CHALLENGES: GestureChallenge[] = [
       'Buka kelima jari tangan di samping kepala lalu gerakkan melambai ramah ke kiri dan kanan.',
     xpReward: 25,
     holdDurationMs: 900,
+    mode: 'dynamic',
     fingerTargets: {
       thumb: 'straight',
       index: 'straight',

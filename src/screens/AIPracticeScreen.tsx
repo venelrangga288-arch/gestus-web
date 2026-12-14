@@ -51,7 +51,16 @@ export const AIPracticeScreen: React.FC<AIPracticeScreenProps> = ({
   onBack,
   onFinish,
 }) => {
-  const challenges = useMemo(() => getAIChallenges(system), [system]);
+  // Kurasi 5 tantangan seimbang per sesi (2 Pose Statis + 3 Gerak Dinamis Zeropro untuk BISINDO)
+  const challenges = useMemo(() => {
+    const all = getAIChallenges(system);
+    if (system !== 'bisindo' || all.length <= 5) return all;
+    const curatedIds = ['huruf-c', 'halo', 'tidak', 'terima-kasih', 'angka-5'];
+    const picked = curatedIds
+      .map((id) => all.find((c) => c.id === id))
+      .filter((c): c is NonNullable<typeof c> => Boolean(c));
+    return picked.length >= 5 ? picked : all.slice(0, 5);
+  }, [system]);
   const meta = SYSTEM_META[system];
 
   const [challengeIdx, setChallengeIdx] = useState(0);

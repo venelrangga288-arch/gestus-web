@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { motion } from 'motion/react';
 import { COPY, SYSTEM_META, type SignSystem } from '../data/copy';
 import {
@@ -63,6 +63,20 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({
   const [firstTryCorrectCount, setFirstTryCorrectCount] = useState(0);
   const [masteredCount, setMasteredCount] = useState(0);
   const [showResults, setShowResults] = useState(false);
+  const mainScrollRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    mainScrollRef.current?.scrollTo({ top: 0, behavior: 'auto' });
+  }, [currentIndex]);
+
+  useEffect(() => {
+    if (checked && mainScrollRef.current) {
+      mainScrollRef.current.scrollTo({
+        top: mainScrollRef.current.scrollHeight,
+        behavior: 'smooth',
+      });
+    }
+  }, [checked]);
 
   const currentEntry = queue[currentIndex];
   const currentQuestion = currentEntry.question;
@@ -238,7 +252,10 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({
       </div>
 
       {/* Main Quiz Content */}
-      <main className="flex-1 min-h-0 overflow-y-auto no-scrollbar px-6 pt-2 pb-2 flex flex-col">
+      <main
+        ref={mainScrollRef}
+        className="flex-1 min-h-0 overflow-y-auto no-scrollbar px-6 pt-2 pb-2 flex flex-col"
+      >
         {/* Hero Mascot reacting to answer */}
         <div className="relative flex justify-center items-center py-1 shrink-0">
           <div
@@ -319,7 +336,8 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({
             ) : (
               <>
                 <strong>{COPY.quiz.wrongPrefix(currentQuestion.correctLabel)}</strong>
-                {currentQuestion.item.arti}
+                {currentQuestion.item.arti}{' '}
+                <span className="font-semibold">Soal ini akan diulang di akhir sesi.</span>
               </>
             )}
           </div>
