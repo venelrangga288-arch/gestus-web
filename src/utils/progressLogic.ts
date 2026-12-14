@@ -24,15 +24,15 @@ export interface UserProgress {
 
 export function createInitialSystemNodes(): SystemNodeProgress {
   return {
-    completedNodes: ['sapaan'],
-    unlockedNodes: ['sapaan', 'abjad-ae', 'praktik-ai'],
+    completedNodes: [],
+    unlockedNodes: ['sapaan'],
   };
 }
 
 /**
- * Data awal:
- * 120 XP, streak 5, default BISINDO, Sapaan selesai, Abjad A–E aktif,
- * Praktik AI terbuka, Perkenalan terkunci.
+ * Data awal pengguna baru (fresh start):
+ * 0 XP, streak 0, default BISINDO, belum ada pelajaran selesai,
+ * hanya Sapaan yang terbuka pertama kali.
  */
 export function createInitialProgress(system: SignSystem = 'bisindo'): UserProgress {
   const bisindo = createInitialSystemNodes();
@@ -42,8 +42,8 @@ export function createInitialProgress(system: SignSystem = 'bisindo'): UserProgr
   return {
     nickname: 'Teman Gestus',
     system,
-    xp: 120,
-    streak: 5,
+    xp: 0,
+    streak: 0,
     completedNodes: [...activeNodes.completedNodes],
     unlockedNodes: [...activeNodes.unlockedNodes],
     systemProgress: {

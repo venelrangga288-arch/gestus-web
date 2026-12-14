@@ -11,9 +11,9 @@ import {
   type UserProgress,
 } from '../utils/progressLogic';
 
-const STORAGE_KEY = 'gestus_progress_v2';
+const STORAGE_KEY = 'gestus_progress_v3';
 const USERNAME_STORAGE_KEY = 'gestus_username';
-const LEGACY_KEY = 'gestus_progress_v1';
+const LEGACY_KEYS = ['gestus_progress_v1', 'gestus_progress_v2'];
 const DEFAULT_NICKNAME = 'Teman Gestus';
 
 function loadSavedProgress(): UserProgress {
@@ -36,7 +36,7 @@ function loadSavedProgress(): UserProgress {
       };
     }
 
-    window.localStorage.removeItem(LEGACY_KEY);
+    LEGACY_KEYS.forEach((k) => window.localStorage.removeItem(k));
   } catch {
     // Abaikan jika localStorage tidak tersedia atau data rusak
   }

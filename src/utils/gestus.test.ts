@@ -91,37 +91,38 @@ function makeHandPose(config: {
   return pts;
 }
 
-test('initial progress matches Gambar B specification', () => {
+test('initial progress starts fresh for new users', () => {
   const init = createInitialProgress();
-  assert.equal(init.xp, 120);
-  assert.equal(init.streak, 5);
-  assert.equal(isNodeCompleted(init, 'sapaan'), true);
-  assert.equal(getActiveNodeId(init), 'abjad-ae');
-  assert.equal(isNodeUnlocked(init, 'praktik-ai'), true);
-  assert.equal(isNodeUnlocked(init, 'perkenalan'), false);
+  assert.equal(init.xp, 0);
+  assert.equal(init.streak, 0);
+  assert.equal(isNodeCompleted(init, 'sapaan'), false);
+  assert.equal(getActiveNodeId(init), 'sapaan');
+  assert.equal(isNodeUnlocked(init, 'sapaan'), true);
+  assert.equal(isNodeUnlocked(init, 'abjad-ae'), false);
 });
 
 test('completing a session awards XP, increments streak once per day, and unlocks next locked node', () => {
   const init = createInitialProgress();
-  const res1 = completeNodeSession(init, 'abjad-ae', 70, '2026-12-11');
-  assert.equal(res1.nextProgress.xp, 190);
-  assert.equal(res1.nextProgress.streak, 6);
+  const res1 = completeNodeSession(init, 'sapaan', 70, '2026-12-11');
+  assert.equal(res1.nextProgress.xp, 70);
+  assert.equal(res1.nextProgress.streak, 1);
   assert.equal(res1.streakIncreased, true);
-  assert.equal(isNodeCompleted(res1.nextProgress, 'abjad-ae'), true);
+  assert.equal(isNodeCompleted(res1.nextProgress, 'sapaan'), true);
+  assert.equal(res1.newlyUnlockedNodeId, 'abjad-ae');
 
-  // Completing Praktik AI on the same day should unlock Perkenalan without double-incrementing streak
-  const res2 = completeNodeSession(res1.nextProgress, 'praktik-ai', 125, '2026-12-11');
-  assert.equal(res2.nextProgress.xp, 315);
-  assert.equal(res2.nextProgress.streak, 6);
+  // Completing Abjad A–E on the same day should unlock Praktik AI without double-incrementing streak
+  const res2 = completeNodeSession(res1.nextProgress, 'abjad-ae', 70, '2026-12-11');
+  assert.equal(res2.nextProgress.xp, 140);
+  assert.equal(res2.nextProgress.streak, 1);
   assert.equal(res2.streakIncreased, false);
-  assert.equal(res2.newlyUnlockedNodeId, 'perkenalan');
-  assert.equal(isNodeUnlocked(res2.nextProgress, 'perkenalan'), true);
+  assert.equal(res2.newlyUnlockedNodeId, 'praktik-ai');
+  assert.equal(isNodeUnlocked(res2.nextProgress, 'praktik-ai'), true);
 });
 
 test('sanitizeStoredProgress falls back safely on corrupt input', () => {
   const safe = sanitizeStoredProgress({ xp: -50, streak: 'broken', completedNodes: [123, 'sapaan'] });
-  assert.equal(safe.xp, 120);
-  assert.equal(safe.streak, 5);
+  assert.equal(safe.xp, 0);
+  assert.equal(safe.streak, 0);
   assert.deepEqual(safe.completedNodes, ['sapaan']);
 });
 
@@ -201,17 +202,17 @@ test('evaluateGesture accurately classifies Huruf C, Angka 1, Angka 2, Angka 5, 
 test('BISINDO and SIBI keep node progress separate while sharing XP and streak', async () => {
   const { switchSignSystem, sanitizeNickname } = await import('./progressLogic');
   const start = createInitialProgress('bisindo');
-  const afterBisindo = completeNodeSession(start, 'abjad-ae', 70, '2026-12-11').nextProgress;
-  assert.equal(isNodeCompleted(afterBisindo, 'abjad-ae'), true);
+  const afterBisindo = completeNodeSession(start, 'sapaan', 70, '2026-12-11').nextProgress;
+  assert.equal(isNodeCompleted(afterBisindo, 'sapaan'), true);
 
   const inSibi = switchSignSystem(afterBisindo, 'sibi');
   assert.equal(inSibi.system, 'sibi');
-  assert.equal(inSibi.xp, 190); // shared XP
-  assert.equal(inSibi.streak, 6); // shared streak
-  assert.equal(isNodeCompleted(inSibi, 'abjad-ae'), false); // separate SIBI node progress
+  assert.equal(inSibi.xp, 70); // shared XP
+  assert.equal(inSibi.streak, 1); // shared streak
+  assert.equal(isNodeCompleted(inSibi, 'sapaan'), false); // separate SIBI node progress
 
   const backToBisindo = switchSignSystem(inSibi, 'bisindo');
-  assert.equal(isNodeCompleted(backToBisindo, 'abjad-ae'), true);
+  assert.equal(isNodeCompleted(backToBisindo, 'sapaan'), true);
 
   assert.equal(sanitizeNickname('  NamaPanggilanSuperPanjangBanget123  ').length, 24);
 });
@@ -309,7 +310,7 @@ test('Units 1 through 5 are configured cleanly for BISINDO and SIBI and unlock s
 
   // Completing the final node of Unit 1 (keluarga) should unlock Unit 2's first node (u2-pelajaran-1)
   let state = createInitialProgress('bisindo');
-  for (const nodeId of ['abjad-ae', 'praktik-ai', 'perkenalan', 'angka-1-10', 'keluarga']) {
+  for (const nodeId of ['sapaan', 'abjad-ae', 'praktik-ai', 'perkenalan', 'angka-1-10', 'keluarga']) {
     const res = completeNodeSession(state, nodeId, 50, '2026-12-11');
     state = res.nextProgress;
   }
@@ -320,7 +321,7 @@ test('Units 1 through 5 are configured cleanly for BISINDO and SIBI and unlock s
 test('resetLearningProgressKeepProfile resets XP, streak, and nodes while keeping saved username intact', async () => {
   const { resetLearningProgressKeepProfile, sanitizeNickname } = await import('./progressLogic');
   const progressed = {
-    ...completeNodeSession(createInitialProgress('sibi'), 'abjad-ae', 70, '2026-12-11').nextProgress,
+    ...completeNodeSession(createInitialProgress('sibi'), 'sapaan', 70, '2026-12-11').nextProgress,
     nickname: sanitizeNickname('  Nadia  '),
     onboardingComplete: true,
     cameraGranted: true,
@@ -333,11 +334,11 @@ test('resetLearningProgressKeepProfile resets XP, streak, and nodes while keepin
   assert.equal(reset.onboardingComplete, true);
   assert.equal(reset.cameraGranted, true);
   assert.equal(reset.reducedMotion, true);
-  assert.equal(reset.xp, 120);
-  assert.equal(reset.streak, 5);
+  assert.equal(reset.xp, 0);
+  assert.equal(reset.streak, 0);
   assert.equal(reset.lastSessionDate, null);
-  assert.equal(isNodeCompleted(reset, 'abjad-ae'), false);
-  assert.equal(isNodeCompleted(reset, 'sapaan'), true);
+  assert.equal(isNodeCompleted(reset, 'sapaan'), false);
+  assert.equal(isNodeUnlocked(reset, 'sapaan'), true);
 });
 
 test('computeCenteredNodeScrollTop keeps active node label above floating nav on 640px and tall viewports', async () => {
