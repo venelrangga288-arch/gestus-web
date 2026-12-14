@@ -137,17 +137,33 @@ export const VideoCard: React.FC<VideoCardProps> = ({
           className="w-full h-full object-cover object-center scale-[1.03] pointer-events-none select-none"
         />
       ) : isImageAsset ? (
-        <img
-          src={videoUrl}
-          alt={`Gambar gerakan isyarat ${labelForAlt} (${systemLabel})`}
-          draggable={false}
-          onError={() => setVideoFailed(true)}
-          className={
-            isSvgAsset
-              ? 'w-full h-full object-contain p-5 pointer-events-none select-none'
-              : 'w-full h-full object-cover object-top pointer-events-none select-none'
-          }
-        />
+        isSvgAsset ? (
+          <img
+            src={videoUrl}
+            alt={`Gambar gerakan isyarat ${labelForAlt} (${systemLabel})`}
+            draggable={false}
+            onError={() => setVideoFailed(true)}
+            className="w-full h-full object-contain p-5 pointer-events-none select-none"
+          />
+        ) : (
+          <div className="relative w-full h-full overflow-hidden">
+            {/* Latar blur halus dari foto yang sama agar tidak ada space hitam kanan-kiri dan tidak nge-zoom */}
+            <img
+              src={videoUrl}
+              alt=""
+              aria-hidden="true"
+              draggable={false}
+              className="absolute inset-0 w-full h-full object-cover scale-110 blur-xl opacity-70 pointer-events-none select-none"
+            />
+            <img
+              src={videoUrl}
+              alt={`Gambar gerakan isyarat ${labelForAlt} (${systemLabel})`}
+              draggable={false}
+              onError={() => setVideoFailed(true)}
+              className="relative z-10 w-full h-full object-contain pointer-events-none select-none"
+            />
+          </div>
+        )
       ) : (
         <div
           className="w-full h-full flex flex-col items-center justify-center px-4 pt-6 pb-5 text-center relative"
